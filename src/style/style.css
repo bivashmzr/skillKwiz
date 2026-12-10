@@ -1,0 +1,108 @@
+/* =========================================================
+   STACKED CARD DECK (.sk-deck & .sk-card)
+   ========================================================= */
+.sk-deck {
+  position: relative;
+  width: 240px;
+  height: 300px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.sk-card {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  border: 5px solid #ffffff;
+  background-color: #f1f5f9;
+  overflow: hidden;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.18);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.55s ease,
+              box-shadow 0.4s ease;
+}
+
+.sk-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* =========================================================
+   FRONT CARD (sk-pos-0)
+   ========================================================= */
+.sk-deck-left .sk-card.sk-pos-0 {
+  z-index: 30;
+  opacity: 1;
+  transform: translate(0, 0) rotate(-3deg) scale(1);
+}
+
+.sk-deck-right .sk-card.sk-pos-0 {
+  z-index: 30;
+  opacity: 1;
+  transform: translate(0, 0) rotate(3deg) scale(1);
+}
+
+/* =========================================================
+   SECOND / BACK CARD (sk-pos-1)
+   ========================================================= */
+.sk-deck-left .sk-card.sk-pos-1 {
+  z-index: 20;
+  opacity: 0.92;
+  transform: translate(16px, 8px) rotate(5deg) scale(0.95);
+}
+
+.sk-deck-right .sk-card.sk-pos-1 {
+  z-index: 20;
+  opacity: 0.92;
+  transform: translate(-16px, 8px) rotate(-5deg) scale(0.95);
+}
+
+/* =========================================================
+   THIRD CARD (if 3+ images are added later - sk-pos-2)
+   ========================================================= */
+.sk-deck-left .sk-card.sk-pos-2 {
+  z-index: 10;
+  opacity: 0.8;
+  transform: translate(-14px, 12px) rotate(-7deg) scale(0.9);
+}
+
+.sk-deck-right .sk-card.sk-pos-2 {
+  z-index: 10;
+  opacity: 0.8;
+  transform: translate(14px, 12px) rotate(7deg) scale(0.9);
+}
+
+/* =========================================================
+   HOVER FAN-OUT INTERACTION
+   ========================================================= */
+.sk-deck-left:hover .sk-card.sk-pos-0 {
+  transform: translate(-4px, -6px) rotate(-1deg) scale(1.02);
+  box-shadow: 0 20px 38px rgba(0, 59, 130, 0.24);
+}
+
+.sk-deck-left:hover .sk-card.sk-pos-1 {
+  transform: translate(24px, 6px) rotate(8deg) scale(0.96);
+}
+
+.sk-deck-right:hover .sk-card.sk-pos-0 {
+  transform: translate(4px, -6px) rotate(1deg) scale(1.02);
+  box-shadow: 0 20px 38px rgba(0, 59, 130, 0.24);
+}
+
+.sk-deck-right:hover .sk-card.sk-pos-1 {
+  transform: translate(-24px, 6px) rotate(-8deg) scale(0.96);
+}
+
+/* =========================================================
+   RESPONSIVE ADJUSTMENTS
+   ========================================================= */
+@media (max-width: 640px) {
+  .sk-deck {
+    width: 210px;
+    height: 265px;
+  }
+}
