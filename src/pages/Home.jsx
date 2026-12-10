@@ -1,6 +1,6 @@
 // import React from 'react'
 
-import ClientTestimonials from "../component/clienttestimonials";
+import ClientTestimonials from "../component/ClientTestimonials";
 import Footer from "../component/Footer";
 import HeroCarousel from "../component/HeroCarousel";
 import Herosection from "../component/Herosection";
@@ -11,7 +11,7 @@ const Home = () => {
   return (
     <div>
       <Navbar />
-      <HeroCarousel/>
+      <HeroCarousel />
       <Herosection />
       <ClientTestimonials />
       <LoginCard />
