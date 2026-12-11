@@ -2,7 +2,7 @@ import axios from "axios";
 
 const API_URL = import.meta.env.PROD
   ? "/api"
-  : import.meta.env.VITE_API_URL || "http://localhost:3000/api";
+  : import.meta.env.VITE_API_URL 
 
 const axiosInstance = axios.create({
   baseURL: API_URL,
@@ -18,7 +18,7 @@ axiosInstance.interceptors.request.use(
     }
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => Promise.reject(error),
 );
 
 // Automatically refresh expired accessToken on 401 responses
@@ -39,7 +39,7 @@ axiosInstance.interceptors.response.use(
         const res = await axios.post(
           `${API_URL}/auth/refresh`,
           {},
-          { withCredentials: true }
+          { withCredentials: true },
         );
         const newAccessToken = res.data.accessToken;
         localStorage.setItem("accessToken", newAccessToken);
@@ -52,7 +52,7 @@ axiosInstance.interceptors.response.use(
     }
 
     return Promise.reject(error);
-  }
+  },
 );
 
 export default axiosInstance;
