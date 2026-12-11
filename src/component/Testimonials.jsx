@@ -49,7 +49,7 @@ const TESTIMONIALS = [
   },
 ];
 
-export default function ClientTestimonials() {
+export default function Testimonials() {
   const [activeIndex, setActiveIndex] = useState(1);
   const [isPaused, setIsPaused] = useState(false);
 
