@@ -1,39 +1,119 @@
-import { useState } from "react";
-import { Mail, Lock, Eye, EyeOff, User } from "lucide-react";
-import Navbar from "../component/Navbar";
+import { useState, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { Mail, Lock, Eye, EyeOff, User, CheckCircle2 } from "lucide-react";
+import {
+  loginUser,
+  registerUser,
+  fetchCurrentUser,
+  clearAuthMessages,
+} from "../store/slices/authSlice";
+import EmployeeRegistrationForm from "../component/services/EmployeeRegistrationForm";
+import EmployerRegistrationForm from "../component/services/EmployerRegistrationForm";
+import EmployerDashboard from "../component/services/EmployerDashboard";
+import ScheduleAssessmentView from "../component/services/ScheduleAssessmentView";
 
-export default function ServiceLoginPage({
-  onLogin,
-  onForgotPassword,
-  onSignUp,
-}) {
+export default function ServiceLoginPage() {
+  const dispatch = useDispatch();
+  const { user, isAuthenticated, loading, error } = useSelector(
+    (state) => state.auth,
+  );
+
+  const [authMode, setAuthMode] = useState("login"); // "login" | "signup"
   const [role, setRole] = useState("employee"); // "employee" | "employer"
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
-  const handleSubmit = (e) => {
+  // Controls the post-registration success screen before entering the dashboard
+  const [showSuccessScreen, setShowSuccessScreen] = useState(false);
+
+  // Restore session if accessToken exists in localStorage
+  useEffect(() => {
+    if (localStorage.getItem("accessToken") && !user) {
+      dispatch(fetchCurrentUser());
+    }
+  }, [dispatch, user]);
+
+  const handleToggleAuthMode = (mode) => {
+    dispatch(clearAuthMessages());
+    setAuthMode(mode);
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (onLogin) {
-      onLogin({ role, email, password });
+    if (authMode === "login") {
+      await dispatch(loginUser({ role, email, password }));
+    } else {
+      await dispatch(registerUser({ role, email, password }));
     }
   };
 
+  // Determine which screen to render when authenticated
+  const renderAuthenticatedView = () => {
+    // Step 2: Profile not yet completed -> show Employee or Employer Registration
+    if (user && !user.isProfileCompleted && !showSuccessScreen) {
+      return user.role === "employer" ? (
+        <EmployerRegistrationForm
+          onSuccess={() => setShowSuccessScreen(true)}
+        />
+      ) : (
+        <EmployeeRegistrationForm
+          onSuccess={() => setShowSuccessScreen(true)}
+        />
+      );
+    }
+
+    // Step 3: Registration Successful confirmation screen
+    if (showSuccessScreen) {
+      return (
+        <div className="w-full max-w-2xl rounded-xl border border-white/15 bg-gradient-to-br from-[#2B4375] via-[#47597E] to-[#747F95] px-8 py-14 text-center shadow-2xl">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/20">
+            <CheckCircle2 className="h-10 w-10 text-emerald-400" />
+          </div>
+          <h2 className="mt-5 text-3xl font-bold text-white">
+            Registration Successful!
+          </h2>
+          <p className="mx-auto mt-3 max-w-md text-sm text-slate-200">
+            Your {user?.role} account has been created successfully. You can now
+            access all {user?.role} features.
+          </p>
+          <button
+            type="button"
+            onClick={() => setShowSuccessScreen(false)}
+            className="mt-7 cursor-pointer rounded-md bg-gradient-to-r from-[#45C4B0] to-[#3B9A9C] px-8 py-3 text-sm font-semibold text-white shadow-lg transition hover:brightness-110"
+          >
+            Continue to Profile
+          </button>
+        </div>
+      );
+    }
+
+    // Step 4: Role-Based Main Portal
+    return user?.role === "employer" ? (
+      <EmployerDashboard />
+    ) : (
+      <ScheduleAssessmentView />
+    );
+  };
+
   return (
-    <>
-      <Navbar />
-      <div className="flex min-h-screen w-full items-center justify-center bg-[#09132B] px-4 py-12 font-sans text-white">
-        {/* =========================================================
-          CENTERED LOGIN CARD
-         ========================================================= */}
+    <div className="flex min-h-screen w-full items-center justify-center bg-[#09132B] px-4 py-12 font-sans text-white">
+      {isAuthenticated && user ? (
+        renderAuthenticatedView()
+      ) : (
+        /* =========================================================
+           STEP 1: LOGIN OR SIGN UP CARD (Role + Email + Password)
+           ========================================================= */
         <div className="w-full max-w-[460px] rounded-xl border border-white/10 bg-gradient-to-br from-[#2B4375] via-[#47597E] to-[#747F95] p-8 shadow-2xl sm:px-10 sm:py-10">
           {/* Header */}
           <div className="text-center">
             <h1 className="text-3xl font-bold tracking-tight text-white">
-              Login
+              {authMode === "login" ? "Login" : "Sign Up"}
             </h1>
             <p className="mt-2 text-sm text-slate-200/90">
-              Sign in to access your account
+              {authMode === "login"
+                ? "Sign in to access your account"
+                : "Create your account to get started"}
             </p>
           </div>
 
@@ -66,7 +146,13 @@ export default function ServiceLoginPage({
             </button>
           </div>
 
-          {/* Login Form */}
+          {error && (
+            <div className="mt-5 rounded-md border border-rose-400/50 bg-rose-500/20 px-4 py-2.5 text-xs text-rose-100">
+              {error}
+            </div>
+          )}
+
+          {/* Form */}
           <form onSubmit={handleSubmit} className="mt-6 space-y-5">
             {/* Email Field */}
             <div>
@@ -104,6 +190,7 @@ export default function ServiceLoginPage({
                   id="service-password"
                   type={showPassword ? "text" : "password"}
                   required
+                  minLength={6}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
@@ -124,39 +211,48 @@ export default function ServiceLoginPage({
               </div>
             </div>
 
-            {/* Forgot Password Link */}
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={onForgotPassword}
-                className="cursor-pointer text-xs font-medium text-[#60A5FA] transition hover:text-sky-300 hover:underline"
-              >
-                Forgot Password?
-              </button>
-            </div>
-
-            {/* Gradient Teal Login Submit Button */}
+            {/* Submit Button */}
             <button
               type="submit"
-              className="w-full cursor-pointer rounded-md bg-gradient-to-r from-[#45C4B0] to-[#3B9A9C] py-3 text-sm font-semibold text-white shadow-lg transition duration-200 hover:brightness-110 active:scale-[0.99]"
+              disabled={loading}
+              className="w-full cursor-pointer rounded-md bg-gradient-to-r from-[#45C4B0] to-[#3B9A9C] py-3 text-sm font-semibold text-white shadow-lg transition duration-200 hover:brightness-110 active:scale-[0.99] disabled:opacity-60"
             >
-              Login
+              {loading
+                ? "Please wait..."
+                : authMode === "login"
+                  ? "Login"
+                  : "Continue"}
             </button>
           </form>
 
-          {/* Sign Up Footer */}
+          {/* Toggle Login <-> Sign Up */}
           <p className="mt-6 text-center text-sm text-slate-200">
-            Don&apos;t have an account?{" "}
-            <button
-              type="button"
-              onClick={onSignUp}
-              className="cursor-pointer font-medium text-[#60A5FA] transition hover:text-sky-300 hover:underline"
-            >
-              Sign Up
-            </button>
+            {authMode === "login" ? (
+              <>
+                Don&apos;t have an account?{" "}
+                <button
+                  type="button"
+                  onClick={() => handleToggleAuthMode("signup")}
+                  className="cursor-pointer font-medium text-[#60A5FA] transition hover:text-sky-300 hover:underline"
+                >
+                  Sign Up
+                </button>
+              </>
+            ) : (
+              <>
+                Already have an account?{" "}
+                <button
+                  type="button"
+                  onClick={() => handleToggleAuthMode("login")}
+                  className="cursor-pointer font-medium text-[#60A5FA] transition hover:text-sky-300 hover:underline"
+                >
+                  Login
+                </button>
+              </>
+            )}
           </p>
         </div>
-      </div>
-    </>
+      )}
+    </div>
   );
 }
